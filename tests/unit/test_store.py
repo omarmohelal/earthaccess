@@ -679,6 +679,30 @@ def test_open_https_does_not_request_s3_credentials(monkeypatch):
     store.get_s3_filesystem.assert_not_called()
 
 
+def test_open_https_urls_passes_open_kwargs(monkeypatch):
+    store = Store.__new__(Store)
+    store.auth = MagicMock()
+    store.get_fsspec_session = MagicMock(return_value=MagicMock())
+
+    captured = {}
+
+    def fake_open_files(url_mapping, fs, **kwargs):
+        captured["mapping"] = url_mapping
+        captured["fs"] = fs
+        captured["open_kwargs"] = kwargs.get("open_kwargs")
+        return ["opened"]
+
+    monkeypatch.setattr("earthaccess.store._open_files", fake_open_files)
+
+    open_kwargs = {"cache_type": "blockcache", "block_size": 1024}
+    files = store.open(["https://example.com/file.nc"], open_kwargs=open_kwargs)
+
+    assert files == ["opened"]
+    assert list(captured["mapping"]) == ["https://example.com/file.nc"]
+    assert captured["fs"] is store.get_fsspec_session.return_value
+    assert captured["open_kwargs"] == open_kwargs
+
+
 def test_open_s3_uses_expected_filesystem_and_urls(monkeypatch):
     granule = _make_granule(s3=["s3://bucket/file.nc"])
     store = Store.__new__(Store)
