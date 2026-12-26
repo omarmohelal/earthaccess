@@ -1,4 +1,5 @@
 # package imports
+import datetime
 import os
 import threading
 import unittest
@@ -642,6 +643,31 @@ def test_download_https_allows_mixed_providers(tmp_path):
     assert store.get(granules, tmp_path) == ["a.h5", "b.nc"]
     links = store._download_https_granules.call_args.args[0]
     assert links == ["https://a.example.com/a.h5", "https://b.example.com/b.nc"]
+
+
+def test_get_s3_filesystem_refreshes_day_old_credentials():
+    endpoint = "https://example.com/s3credentials"
+    store = Store.__new__(Store)
+    store.auth = MagicMock()
+    store.auth.get_s3_credentials.return_value = {
+        "accessKeyId": "new-id",
+        "secretAccessKey": "new-secret",
+        "sessionToken": "new-token",
+    }
+    issued = datetime.datetime.now(tz=datetime.UTC) - datetime.timedelta(
+        days=1, minutes=10
+    )
+    expired = {
+        "accessKeyId": "old-id",
+        "secretAccessKey": "old-secret",
+        "sessionToken": "old-token",
+    }
+    store._s3_credentials = {(None, None, endpoint): (issued, expired)}
+
+    s3_fs = store.get_s3_filesystem(endpoint=endpoint)
+
+    store.auth.get_s3_credentials.assert_called_once_with(endpoint=endpoint)
+    assert s3_fs.storage_options["key"] == "new-id"
 
 
 def test_open_s3_url_without_provider_raises():

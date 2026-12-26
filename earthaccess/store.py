@@ -413,7 +413,7 @@ class Store:
         else:
             # If cached credentials are expired, invalidate the cache
             delta = datetime.datetime.now(tz=datetime.UTC) - dt_init
-            if round(delta.seconds / 60, 2) > _S3_CREDENTIALS_EXPIRY_MINUTES:
+            if round(delta.total_seconds() / 60, 2) > _S3_CREDENTIALS_EXPIRY_MINUTES:
                 need_new_creds = True
                 self._s3_credentials.pop(location)
 

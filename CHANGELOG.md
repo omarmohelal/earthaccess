@@ -40,6 +40,11 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   ([#1518](https://github.com/earthaccess-dev/earthaccess/issues/1518),
   [#1525](https://github.com/earthaccess-dev/earthaccess/pull/1525))
   ([@tlo1216](https://github.com/tlo1216))
+- `get_s3_filesystem()` now refreshes cached S3 credentials that are more than
+  a day old. The age check left out whole days, so expired credentials could be
+  reused.
+  ([#1531](https://github.com/earthaccess-dev/earthaccess/issues/1531))
+  ([@omarmohelal](https://github.com/omarmohelal))
 
 ## [v1.0.0] - 2026-11-24
 
